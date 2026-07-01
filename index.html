@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор оклада по городам</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --border-strong: #c9c6ba;
+    --text: #1f1e1a;
+    --text-secondary: #6b6a62;
+    --text-muted: #9a988e;
+    --accent: #2f6f5e;
+    --accent-bg: #e7f0ec;
+    --radius: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    padding: 2.5rem 1.25rem 4rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  main {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+    letter-spacing: -0.01em;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .field {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.4rem;
+  }
+
+  input, select {
+    width: 100%;
+    height: 40px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .coef-block label { margin-bottom: 0.3rem; }
+
+  .coef-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .coef-input-wrap input { width: 90px; }
+
+  .coef-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .result-value {
+    text-align: right;
+  }
+
+  .result-value .amount {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 0.5rem 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th:not(:first-child), td:not(:first-child) {
+    text-align: right;
+  }
+
+  td {
+    padding: 0.5rem 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr.selected td {
+    background: var(--accent-bg);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  .table-title {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin: 0 0 0.75rem;
+  }
+
+  footer {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-top: 1.5rem;
+  }
+
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Калькулятор оклада по городам</h1>
+    <p>Пересчёт оклада из Москвы в другой город по коэффициенту рыночной разницы зарплат. Коэффициенты — ориентировочные, их можно редактировать под свои данные.</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label for="moscowSalary">Оклад в Москве, ₽</label>
+        <input type="number" id="moscowSalary" value="150000" min="0" step="1000">
+      </div>
+      <div class="field">
+        <label for="citySelect">Город</label>
+        <select id="citySelect"></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <div class="coef-block">
+      <label for="coefInput">Коэффициент к Москве</label>
+      <div class="coef-input-wrap">
+        <input type="number" id="coefInput" min="0.1" max="1.3" step="0.01">
+        <span class="coef-hint">можно скорректировать</span>
+      </div>
+    </div>
+    <div class="result-value">
+      <label>Итоговый оклад</label>
+      <div class="amount" id="resultOut">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="table-title">Все города при текущем окладе в Москве</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Город</th>
+          <th>Коэфф.</th>
+          <th>Оклад</th>
+        </tr>
+      </thead>
+      <tbody id="refBody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    Коэффициенты — рыночные ориентиры (не официальный районный коэффициент ТК РФ, который применяется только к Крайнему Северу). Список городов и значения задаются в массиве <code>cities</code> в начале скрипта — правьте под свои данные.
+  </footer>
+</main>
+
+<script>
+  // Список городов и коэффициентов относительно Москвы.
+  // Отредактируйте этот массив под свои данные: ["Название", коэффициент]
+  const cities = [
+    ["Москва", 1.00],
+    ["Санкт-Петербург", 0.90],
+    ["Казань", 0.90],
+    ["Набережные Челны", 0.85],
+    ["Тверь", 0.70],
+    ["Волгоград", 0.75],
+    ["Самара", 0.75],
+    ["Кострома", 0.65],
+    ["Краснодар", 0.80],
+    ["Ростов-на-Дону", 0.80],
+    ["Сочи", 0.80],
+    ["Нижний Новгород", 0.75],
+    ["Екатеринбург", 0.85],
+    ["Тюмень", 0.75],
+    ["Пермь", 0.75],
+    ["Челябинск", 0.85],
+    ["Новосибирск", 0.85]
+  ];
+
+  const citySelect = document.getElementById('citySelect');
+  const coefInput = document.getElementById('coefInput');
+  const moscowInput = document.getElementById('moscowSalary');
+  const resultOut = document.getElementById('resultOut');
+  const refBody = document.getElementById('refBody');
+
+  cities.forEach(([name], i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = name;
+    citySelect.appendChild(opt);
+  });
+  citySelect.value = 1;
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString('ru-RU') + ' \u20BD';
+  }
+
+  function renderTable() {
+    const base = parseFloat(moscowInput.value) || 0;
+    refBody.innerHTML = '';
+    cities.forEach(([name, coef], i) => {
+      const tr = document.createElement('tr');
+      if (parseInt(citySelect.value) === i) tr.classList.add('selected');
+      tr.innerHTML = `
+        <td>${name}</td>
+        <td>${coef.toFixed(2)}</td>
+        <td>${fmt(base * coef)}</td>
+      `;
+      refBody.appendChild(tr);
+    });
+  }
+
+  function recalc() {
+    const base = parseFloat(moscowInput.value) || 0;
+    const coef = parseFloat(coefInput.value) || 0;
+    resultOut.textContent = fmt(base * coef);
+    renderTable();
+  }
+
+  citySelect.addEventListener('change', () => {
+    coefInput.value = cities[citySelect.value][1].toFixed(2);
+    recalc();
+  });
+  coefInput.addEventListener('input', recalc);
+  moscowInput.addEventListener('input', recalc);
+
+  coefInput.value = cities[citySelect.value][1].toFixed(2);
+  recalc();
+</script>
+</body>
+</html>
